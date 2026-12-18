@@ -101,34 +101,37 @@
   /* ---- content wrap below hero — same 40px rail as the header ---- */
   .rh-wrap{width:100%; padding:70px 40px 0; box-sizing:border-box; background:#f4f4f2;}
 
-  /* ---- bottom banner: full-bleed yellow strip pinned to the bottom of the
+  /* ---- bottom banner: full-bleed white strip pinned to the bottom of the
      screen (sticky, so at the very end it settles under the footer and never
-     covers it) ----
-     Centred and still while the line fits. When it doesn't, setupBanner()
-     adds .is-scrolling: a second copy appears and the pair drifts left at a
-     slow reading pace (--rh-banner-dur is set from the measured width). */
-  .rh-banner{position:sticky; bottom:0; z-index:40; width:100%; overflow:hidden; background:#E0E31C;
-    padding:21px 0 calc(21px + env(safe-area-inset-bottom)); box-sizing:border-box;}
-  .rh-banner__track{display:flex; justify-content:center; padding:0 20px;}
-  .rh-banner__item{margin:0; flex:none; font-family:'Archivo','Helvetica Neue',Helvetica,Arial,sans-serif;
+     covers it). The line always drifts left at a slow reading pace. The
+     markup repeats it four times so even very wide screens have no gap; the
+     track moves by exactly one copy (-25%) and loops seamlessly. ---- */
+  .rh-banner{position:sticky; bottom:0; z-index:40; width:100%; overflow:hidden; background:#fff;
+    padding:21px 0 calc(21px + env(safe-area-inset-bottom)); box-sizing:border-box;
+    --rh-banner-dur:26s;}
+  .rh-banner__track{display:flex; width:max-content;
+    animation:rh-banner-scroll var(--rh-banner-dur) linear infinite;}
+  .rh-banner__item{margin:0; flex:none; padding-right:3.2em; font-family:'Archivo','Helvetica Neue',Helvetica,Arial,sans-serif;
     font-weight:700; font-size:19px; line-height:1; text-transform:uppercase; white-space:nowrap;
     color:rgba(0,0,0,.9); text-box:trim-both cap alphabetic;}
-  .rh-banner__item--copy{display:none;}
-  .rh-banner.is-scrolling .rh-banner__track{justify-content:flex-start; width:max-content; padding:0;
-    animation:rh-banner-scroll var(--rh-banner-dur,30s) linear infinite;}
-  .rh-banner.is-scrolling .rh-banner__item{padding-right:3.2em;}
-  .rh-banner.is-scrolling .rh-banner__item--copy{display:block;}
-  .rh-banner.is-scrolling:hover .rh-banner__track{animation-play-state:paused;}
-  @keyframes rh-banner-scroll{from{transform:translate3d(0,0,0)} to{transform:translate3d(-50%,0,0)}}
+  .rh-banner:hover .rh-banner__track{animation-play-state:paused;}
+  /* the linked words: same ink as the line, a solid underline to mark them.
+     Hovering the strip pauses it, so they can be clicked. Copies are
+     aria-hidden and their links tabindex=-1, so keyboard users meet each
+     link once. */
+  .rh-banner__item a{color:inherit; text-decoration:underline; text-decoration-thickness:.1em; text-underline-offset:.18em;}
+  .rh-banner__item a:hover{color:inherit; opacity:.6;}
+  .rh-banner__item a:focus-visible{outline:2px solid #151310; outline-offset:3px; border-radius:2px;}
+  @keyframes rh-banner-scroll{from{transform:translate3d(0,0,0)} to{transform:translate3d(-25%,0,0)}}
   @media (max-width:640px){
-    .rh-banner{padding:13px 0 calc(13px + env(safe-area-inset-bottom));}
+    .rh-banner{padding:13px 0 calc(13px + env(safe-area-inset-bottom)); --rh-banner-dur:18s;}
     .rh-banner__item{font-size:13px;}
   }
-  /* no motion wanted: let the line wrap and stay centred instead of scrolling */
+  /* no motion wanted: one centred line that wraps if it must */
   @media (prefers-reduced-motion:reduce){
-    .rh-banner.is-scrolling .rh-banner__track{animation:none; width:auto; justify-content:center; padding:0 20px;}
-    .rh-banner.is-scrolling .rh-banner__item{white-space:normal; text-align:center; padding-right:0; line-height:1.25;}
-    .rh-banner.is-scrolling .rh-banner__item--copy{display:none;}
+    .rh-banner__track{animation:none; width:auto; justify-content:center; padding:0 20px;}
+    .rh-banner__item{white-space:normal; text-align:center; padding-right:0; line-height:1.25;}
+    .rh-banner__item[aria-hidden]{display:none;}
   }
 
   /* ---- shared bits (reused across sections) ---- */
@@ -646,8 +649,10 @@
   <!-- ============ BOTTOM BANNER ============ -->
   <aside class="rh-banner" aria-label="Where to buy">
     <div class="rh-banner__track">
-      <p class="rh-banner__item"><span class="rh-banner__text">Order with us online via email or DM, or find us in-store at Hark Paris and Retrofutur Paris &amp; Lyon</span></p>
-      <p class="rh-banner__item rh-banner__item--copy" aria-hidden="true"><span class="rh-banner__text">Order with us online via email or DM, or find us in-store at Hark Paris and Retrofutur Paris &amp; Lyon</span></p>
+      <p class="rh-banner__item">Order with us online via <a href="mailto:hello@realhands.co">email</a> or <a href="https://ig.me/m/realhands.co" target="_blank" rel="noopener">DM</a>, or find us in-store at <a href="https://maps.app.goo.gl/c6gyUAGaCJdLv4368" target="_blank" rel="noopener">Hark Paris</a> and <a href="https://maps.app.goo.gl/abmXXRwLa9eoDHhg9" target="_blank" rel="noopener">Retrofutur</a> Paris &amp; Lyon</p>
+      <p class="rh-banner__item" aria-hidden="true">Order with us online via <a href="mailto:hello@realhands.co" tabindex="-1">email</a> or <a href="https://ig.me/m/realhands.co" target="_blank" rel="noopener" tabindex="-1">DM</a>, or find us in-store at <a href="https://maps.app.goo.gl/c6gyUAGaCJdLv4368" target="_blank" rel="noopener" tabindex="-1">Hark Paris</a> and <a href="https://maps.app.goo.gl/abmXXRwLa9eoDHhg9" target="_blank" rel="noopener" tabindex="-1">Retrofutur</a> Paris &amp; Lyon</p>
+      <p class="rh-banner__item" aria-hidden="true">Order with us online via <a href="mailto:hello@realhands.co" tabindex="-1">email</a> or <a href="https://ig.me/m/realhands.co" target="_blank" rel="noopener" tabindex="-1">DM</a>, or find us in-store at <a href="https://maps.app.goo.gl/c6gyUAGaCJdLv4368" target="_blank" rel="noopener" tabindex="-1">Hark Paris</a> and <a href="https://maps.app.goo.gl/abmXXRwLa9eoDHhg9" target="_blank" rel="noopener" tabindex="-1">Retrofutur</a> Paris &amp; Lyon</p>
+      <p class="rh-banner__item" aria-hidden="true">Order with us online via <a href="mailto:hello@realhands.co" tabindex="-1">email</a> or <a href="https://ig.me/m/realhands.co" target="_blank" rel="noopener" tabindex="-1">DM</a>, or find us in-store at <a href="https://maps.app.goo.gl/c6gyUAGaCJdLv4368" target="_blank" rel="noopener" tabindex="-1">Hark Paris</a> and <a href="https://maps.app.goo.gl/abmXXRwLa9eoDHhg9" target="_blank" rel="noopener" tabindex="-1">Retrofutur</a> Paris &amp; Lyon</p>
     </div>
   </aside>
 </div>
@@ -664,7 +669,6 @@ class Component extends DCLogic {
     this.setupScrub();
     this.setupTheme();
     this.setupStoryIntro();
-    this.setupBanner();
 
     const v = this.heroVideoEl;
     if (v) {
@@ -718,36 +722,7 @@ class Component extends DCLogic {
     });
   }
 
-  /* Bottom banner: scroll only when the line is wider than the strip.
-     The text span keeps its natural width in both states, so toggling the
-     class never changes what is measured (no flicker at the threshold). */
-  setupBanner() {
-    const banner = document.querySelector('.rh-banner');
-    if (!banner) return;
-    const text = banner.querySelector('.rh-banner__text');
-    const item = banner.querySelector('.rh-banner__item');
-    const SIDE = 20;          // the static state's padding, each side
-    const SPEED = 45;         // px per second - slow enough to read
-    const fit = () => {
-      const overflow = text.getBoundingClientRect().width > banner.clientWidth - SIDE * 2;
-      banner.classList.toggle('is-scrolling', overflow);
-      if (overflow) {
-        const loop = item.getBoundingClientRect().width;   // one copy incl. its gap
-        banner.style.setProperty('--rh-banner-dur', (loop / SPEED).toFixed(1) + 's');
-      }
-    };
-    fit();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
-    if ('ResizeObserver' in window) {
-      this._bannerObs = new ResizeObserver(fit);
-      this._bannerObs.observe(banner);
-    } else {
-      window.addEventListener('resize', fit);
-    }
-  }
-
   componentWillUnmount() {
-    if (this._bannerObs) this._bannerObs.disconnect();
     if (this._parScroll) {
       window.removeEventListener('scroll', this._parScroll);
       window.removeEventListener('resize', this._parScroll);
